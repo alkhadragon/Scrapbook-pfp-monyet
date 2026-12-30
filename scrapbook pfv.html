@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2024–2026 / PFV Scrapbook</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Editorial Serif (Newsreader) + Clean Monospace (Space Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                        mono: ['"Space Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#f4f0e8',
+                        ink: '#1c1917',
+                        muted: '#6b655e',
+                        rust: '#b84a39',
+                        rule: '#d6cfc2',
+                        print: '#fcfaf6',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f4f0e8;
+            color: #1c1917;
+            font-family: 'Newsreader', Georgia, serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .print-frame {
+            background: #fcfaf6;
+            border: 1px solid rgba(28, 25, 23, 0.08);
+            box-shadow:
+                0 1px 2px rgba(28, 25, 23, 0.06),
+                0 10px 24px -12px rgba(28, 25, 23, 0.16);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            transform: rotate(var(--tilt, 0deg));
+        }
+
+        .print-frame:hover {
+            transform: rotate(0deg) translateY(-4px);
+            box-shadow:
+                0 2px 4px rgba(28, 25, 23, 0.07),
+                0 18px 34px -14px rgba(28, 25, 23, 0.22);
+            z-index: 10;
+        }
+
+        .tape {
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%) rotate(var(--tape-tilt, -2deg));
+            width: 68px;
+            height: 22px;
+            background: rgba(232, 223, 200, 0.72);
+            border-left: 1px solid rgba(28, 25, 23, 0.05);
+            border-right: 1px solid rgba(28, 25, 23, 0.05);
+            box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .tab-btn {
+            position: relative;
+            padding-bottom: 4px;
+            transition: color 0.2s ease;
+        }
+        .tab-btn::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 1.5px;
+            background-color: #b84a39;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.25s ease;
+        }
+        .tab-btn.active {
+            color: #1c1917;
+        }
+        .tab-btn.active::after {
+            transform: scaleX(1);
+        }
+
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .frame-enter {
+            animation: frameFade 0.35s ease forwards;
+        }
+        @keyframes frameFade {
+            from { opacity: 0; transform: translateY(8px) rotate(var(--tilt, 0deg)); }
+            to { opacity: 1; transform: translateY(0) rotate(var(--tilt, 0deg)); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rust selection:text-paper">
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <main class="max-w-5xl mx-auto px-5 sm:px-8 pt-12 sm:pt-20 pb-20">
+
+        <!-- 1. EDITORIAL HEADER -->
+        <header class="border-b border-rule pb-10 sm:pb-12">
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] sm:text-xs tracking-[0.14em] uppercase text-muted mb-6">
+                <span id="headerTag">2024 — 2026 / FOR PFV</span>
+                <span id="headerDate">DEC 2026</span>
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-6xl md:text-[4.25rem] font-normal leading-[1.06] tracking-[-0.02em] text-ink max-w-2xl">
+                3 years, 5 Photo
+            </h1>
+
+            <p id="introNote" class="mt-6 text-lg sm:text-xl leading-relaxed text-ink/80 max-w-xl font-normal">
+                <!-- Diisi dari DATA.introNote -->
+            </p>
+        </header>
+
+        <!-- 2. YEAR FILTER / TIMELINE STRIP -->
+        <nav aria-label="Filter photos by year" class="flex flex-wrap items-center justify-between gap-4 py-6 border-b border-rule">
+            <div id="filterTabs" class="flex items-center gap-6 font-mono text-xs sm:text-[13px] tracking-wider text-muted">
+                <button class="tab-btn active cursor-pointer" data-year="all">ALL (6)</button>
+                <button class="tab-btn cursor-pointer" data-year="2024">2024</button>
+                <button class="tab-btn cursor-pointer" data-year="2025">2025</button>
+                <button class="tab-btn cursor-pointer" data-year="2026">2026</button>
+            </div>
+            <span class="font-mono text-[11px] text-muted hidden sm:inline">
+                Klik foto buat baca ceritanya
+            </span>
+        </nav>
+
+        <!-- 3. SCRAPBOOK GALLERY -->
+        <section id="gallery" class="py-12 sm:py-16 grid grid-cols-1 md:grid-cols-12 gap-y-12 md:gap-x-8 md:gap-y-14 items-start">
+            <!-- Diisi dari DATA.photos -->
+        </section>
+
+        <!-- 4. COMPACT YEAR-IN-REVIEW -->
+        <section class="border-t border-rule pt-12 sm:pt-14 pb-12">
+            <div class="font-mono text-[11px] tracking-[0.16em] uppercase text-muted mb-6">
+                Short Recap / 2024–2026
+            </div>
+            <div id="recapList" class="divide-y divide-rule border-y border-rule">
+                <!-- Diisi dari DATA.recaps -->
+            </div>
+        </section>
+
+        <!-- 5. CLOSING NOTE & MINIMALIST 2027 FOOTER -->
+        <footer class="pt-6 sm:pt-10 flex flex-col sm:flex-row sm:items-end justify-between gap-8">
+            <div class="max-w-md">
+                <p id="closingNote" class="text-base sm:text-lg leading-relaxed text-ink/85 italic">
+                    <!-- Diisi dari DATA.closingNote -->
+                </p>
+                <p id="senderName" class="font-mono text-xs text-muted mt-3 tracking-wide">
+                    - Rasya
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:items-end gap-3">
+                <button id="toastBtn" class="inline-flex items-center gap-2 font-mono text-xs tracking-wider uppercase px-4 py-2.5 border border-ink/25 bg-print text-ink hover:border-rust hover:text-rust transition-colors cursor-pointer">
+                    <span>Cheers to 2027</span>
+                    <span aria-hidden="true">↗</span>
+                </button>
+                <div id="countdownLine" class="font-mono text-[11px] text-muted tracking-wide">
+                    Loading countdown...
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- LIGHTBOX MODAL -->
+    <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/85 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Photo view">
+        <button id="lbClose" class="absolute top-4 right-4 sm:top-6 sm:right-6 font-mono text-xs uppercase tracking-widest text-paper/80 hover:text-paper px-3 py-2 border border-paper/25 cursor-pointer">
+            ESC / Close
+        </button>
+
+        <button id="lbPrev" class="hidden sm:flex items-center justify-center absolute left-4 md:left-6 top-1/2 -translate-y-1/2 w-10 h-10 border border-paper/25 text-paper/80 hover:text-paper hover:border-paper font-mono text-lg cursor-pointer" aria-label="Previous photo">
+            &larr;
+        </button>
+        <button id="lbNext" class="hidden sm:flex items-center justify-center absolute right-4 md:right-6 top-1/2 -translate-y-1/2 w-10 h-10 border border-paper/25 text-paper/80 hover:text-paper hover:border-paper font-mono text-lg cursor-pointer" aria-label="Next photo">
+            &rarr;
+        </button>
+
+        <div class="max-w-4xl w-full bg-print border border-ink/15 shadow-2xl grid grid-cols-1 md:grid-cols-12 overflow-hidden max-h-[88vh]">
+            <div class="md:col-span-7 bg-[#eae4d9] flex items-center justify-center max-h-[50vh] md:max-h-[88vh] overflow-hidden">
+                <img id="lbImage" src="" alt="" class="w-full h-full object-cover md:object-contain max-h-[50vh] md:max-h-[88vh]">
+            </div>
+            <div class="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+                <div>
+                    <div id="lbMeta" class="font-mono text-[11px] tracking-[0.14em] uppercase text-rust mb-3"></div>
+                    <h2 id="lbTitle" class="font-serif text-2xl sm:text-3xl text-ink leading-tight mb-4"></h2>
+                    <p id="lbNote" class="text-base leading-relaxed text-ink/80"></p>
+                </div>
+                <div class="flex items-center justify-between pt-6 mt-6 border-t border-rule font-mono text-[11px] text-muted">
+                    <span id="lbPlace"></span>
+                    <div class="flex items-center gap-3 sm:hidden">
+                        <button id="lbPrevMobile" class="underline cursor-pointer">Prev</button>
+                        <button id="lbNextMobile" class="underline cursor-pointer">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =====================================================================
+         * GANTI NAMA FILE FOTO DI BAWAH (photo1.jpg - photo6.jpg)
+         * Pastikan file foto satu folder dengan index.html
+         * =====================================================================
+         */
+        const DATA = {
+            friendName: "PFV",
+            senderName: "- Rasya",
+            headerDate: "DEC 2026",
+            targetNewYear: "January 1, 2027 00:00:00",
+            introNote: "assalamualaikum anak anak monyet nah susah payah aku bikin scrapbook yang ngomong jelek astaghfirullah yang ngomong bagus alhamdulillah semoga pertemanan kita terjaga sampai kuliah waalaikumsalam warahmatullahi wabarakatuh.",
+            closingNote: "semoga di tahun 2027 ini kita semua bisa masuk SMA yang bagus, dapet nilai yang memuaskan, dan tetap saling dukung pas lagi banyak tugas atau ujian yang bikin pusing. kalau ngajak mabar juga tolong jangan cak kampang samo pilat ngomong be mabar idak sama itu pulak becewaan dak mabar mabar, sekali sekali nyubo game kek. semoga si itu langgeng, fairus dpt indri, risqi dpt atiqah, digda dak tau",
+            recaps: [
+                { year: "2024", text: "sekelas, mabar trus, belum punya cewek, tragedi pegang ekhem ekhem fairus jangan diulangi lagi." },
+                { year: "2025", text: "mabar, sekelas, status fairus nembak si itu." },
+                { year: "2026", text: "full belajar, mabar dikit, fairus ad cewek, fais hubungan kurang tau." }
+            ],
+            photos: [
+                {
+                    frame: "01",
+                    year: "2024",
+                    date: "2024",
+                    place: "Blox Fruit",
+                    title: "blox fruit",
+                    caption: "kita main blox fruit nyari mirage dak ketemu",
+                    note: "inih game kampang yang 3 jam nyari mirage dak ketemu",
+                    image: "photo1.jpg",
+                    rotation: "-1.4deg",
+                    tape: true,
+                    tapeTilt: "-3deg",
+                    layout: "md:col-span-7"
+                },
+                {
+                    frame: "02",
+                    year: "2024",
+                    date: "2024",
+                    place: "Grow a Garden",
+                    title: "grow a garden",
+                    caption: "jaman jaman gag mulai up anjay",
+                    note: "katek admin abuse baru tanaman dajjal it T-T",
+                    image: "photo2.jpg",
+                    rotation: "1.6deg",
+                    tape: false,
+                    tapeTilt: "2deg",
+                    layout: "md:col-span-5 md:mt-10"
+                },
+                {
+                    frame: "03",
+                    year: "2025",
+                    date: "2025",
+                    place: "Grow a Garden",
+                    title: "grow a garden",
+                    caption: "jaman jaman gag la admin abuse",
+                    note: "jaman jaman raining tacoss shhhh digda mullet fairus kepelet",
+                    image: "photo3.jpg",
+                    rotation: "-1.1deg",
+                    tape: true,
+                    tapeTilt: "2deg",
+                    layout: "md:col-span-6"
+                },
+                {
+                    frame: "04",
+                    year: "2025",
+                    date: "2025",
+                    place: "Dead Rails",
+                    title: "dead rails",
+                    caption: "MAEN DK NUNGGU GALO E pilatttt",
+                    note: "maen dead rails abis jumaatan la masuk game galo ditinggal aku e asu asu nian emang kamu ni panteq",
+                    image: "photo4.jpg",
+                    rotation: "1.3deg",
+                    tape: false,
+                    tapeTilt: "-1deg",
+                    layout: "md:col-span-6 md:mt-6"
+                },
+                {
+                    frame: "05",
+                    year: "2026",
+                    date: "2026",
+                    place: "Kosong",
+                    title: "katek cuk",
+                    caption: "text kosong co",
+                    note: "text kosong co",
+                    image: "photo5.jpg",
+                    rotation: "-0.8deg",
+                    tape: true,
+                    tapeTilt: "-2.5deg",
+                    layout: "md:col-span-6"
+                },
+                {
+                    frame: "06",
+                    year: "2026",
+                    date: "2026",
+                    place: "Kosong",
+                    title: "katek",
+                    caption: "text kosong co",
+                    note: "text kosong co",
+                    image: "photo6.jpg",
+                    rotation: "1.1deg",
+                    tape: true,
+                    tapeTilt: "1.5deg",
+                    layout: "md:col-span-6 md:mt-4"
+                }
+            ]
+        };
+
+        // 1. HYDRATE STATIC TEXT
+        document.getElementById('headerTag').textContent = `2024 — 2026 / FOR ${DATA.friendName.toUpperCase()}`;
+        document.getElementById('headerDate').textContent = DATA.headerDate;
+        document.getElementById('introNote').textContent = DATA.introNote;
+        document.getElementById('closingNote').textContent = DATA.closingNote;
+        document.getElementById('senderName').textContent = DATA.senderName;
+
+        // Year-in-review rows
+        const recapList = document.getElementById('recapList');
+        DATA.recaps.forEach(item => {
+            const row = document.createElement('div');
+            row.className = "py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-8";
+            row.innerHTML = `
+                <span class="font-mono text-xs sm:text-sm text-rust tracking-wider shrink-0 w-16">${item.year}</span>
+                <p class="text-base sm:text-lg text-ink/85 leading-relaxed">${item.text}</p>
+            `;
+            recapList.appendChild(row);
+        });
+
+        // 2. RENDER GALLERY & YEAR FILTER
+        const galleryEl = document.getElementById('gallery');
+        let currentYear = 'all';
+        let activePhotos = [...DATA.photos];
+        let activeLightboxIndex = 0;
+
+        function renderGallery(year) {
+            currentYear = year;
+            activePhotos = year === 'all'
+                ? [...DATA.photos]
+                : DATA.photos.filter(p => p.year === year);
+
+            galleryEl.innerHTML = '';
+
+            activePhotos.forEach((photo, idx) => {
+                const colClass = year === 'all' ? photo.layout : 'md:col-span-6';
+                const figure = document.createElement('figure');
+                figure.className = `${colClass} frame-enter relative`;
+                figure.style.setProperty('--tilt', photo.rotation);
+
+                figure.innerHTML = `
+                    <div class="print-frame relative p-3 sm:p-3.5 pb-5 sm:pb-6 cursor-pointer" data-index="${idx}">
+                        ${photo.tape ? `<div class="tape" style="--tape-tilt: ${photo.tapeTilt}"></div>` : ''}
+                        <div class="bg-[#e7e1d6] overflow-hidden aspect-[4/3] sm:aspect-auto">
+                            <img src="${photo.image}" alt="${photo.title}" loading="lazy"
+                                 class="w-full h-full object-cover max-h-[420px] block"
+                                 onerror="this.src='https://placehold.co/600x450/e5dfd3/6b655e?text=Photo+${photo.frame}'">
+                        </div>
+                        <figcaption class="mt-3.5 flex flex-col gap-1">
+                            <div class="flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.12em] uppercase text-muted">
+                                <span class="text-rust">${photo.frame} / ${photo.year}</span>
+                                <span>${photo.place}</span>
+                            </div>
+                            <div class="font-serif text-lg sm:text-xl text-ink leading-snug mt-0.5">${photo.title}</div>
+                            <p class="font-serif text-sm sm:text-[15px] text-muted leading-snug">${photo.caption}</p>
+                        </figcaption>
+                    </div>
+                `;
+
+                figure.querySelector('.print-frame').addEventListener('click', () => openLightbox(idx));
+                galleryEl.appendChild(figure);
+            });
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderGallery(btn.dataset.year);
+            });
+        });
+
+        renderGallery('all');
+
+        // 3. LIGHTBOX
+        const lightbox = document.getElementById('lightbox');
+        const lbImage = document.getElementById('lbImage');
+        const lbMeta = document.getElementById('lbMeta');
+        const lbTitle = document.getElementById('lbTitle');
+        const lbNote = document.getElementById('lbNote');
+        const lbPlace = document.getElementById('lbPlace');
+
+        function populateLightbox(index) {
+            const photo = activePhotos[index];
+            if (!photo) return;
+            lbImage.src = photo.image;
+            lbImage.alt = photo.title;
+            lbMeta.textContent = `PHOTO ${photo.frame} / ${photo.date}`;
+            lbTitle.textContent = photo.title;
+            lbNote.textContent = photo.note;
+            lbPlace.textContent = photo.place;
+        }
+
+        function openLightbox(index) {
+            activeLightboxIndex = index;
+            populateLightbox(index);
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.add('hidden');
+            lightbox.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function stepLightbox(dir) {
+            if (activePhotos.length <= 1) return;
+            activeLightboxIndex = (activeLightboxIndex + dir + activePhotos.length) % activePhotos.length;
+            populateLightbox(activeLightboxIndex);
+        }
+
+        document.getElementById('lbClose').addEventListener('click', closeLightbox);
+        document.getElementById('lbPrev').addEventListener('click', () => stepLightbox(-1));
+        document.getElementById('lbNext').addEventListener('click', () => stepLightbox(1));
+        document.getElementById('lbPrevMobile').addEventListener('click', () => stepLightbox(-1));
+        document.getElementById('lbNextMobile').addEventListener('click', () => stepLightbox(1));
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (lightbox.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') stepLightbox(-1);
+            if (e.key === 'ArrowRight') stepLightbox(1);
+        });
+
+        // 4. COUNTDOWN TO 2027
+        const countdownEl = document.getElementById('countdownLine');
+        const targetMs = new Date(DATA.targetNewYear).getTime();
+
+        function updateCountdown() {
+            const diff = targetMs - Date.now();
+            if (diff <= 0) {
+                countdownEl.textContent = "Happy 2027.";
+                return;
+            }
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            countdownEl.textContent = `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s until 2027`;
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // 5. PAPER CONFETTI
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        const paperPalette = ['#b84a39', '#6e7559', '#c8b698', '#2f2a26', '#d9a48f'];
+        let scraps = [];
+        let animating = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function dropConfetti() {
+            const btnRect = document.getElementById('toastBtn').getBoundingClientRect();
+            const originX = btnRect.left + btnRect.width / 2;
+            const originY = btnRect.top;
+
+            for (let i = 0; i < 38; i++) {
+                scraps.push({
+                    x: originX + (Math.random() - 0.5) * 40,
+                    y: originY,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: -4 - Math.random() * 6,
+                    w: 4 + Math.random() * 5,
+                    h: 6 + Math.random() * 6,
+                    color: paperPalette[Math.floor(Math.random() * paperPalette.length)],
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.2,
+                    alpha: 1
+                });
+            }
+
+            if (!animating) {
+                animating = true;
+                requestAnimationFrame(stepConfetti);
+            }
+        }
+
+        function stepConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = scraps.length - 1; i >= 0; i--) {
+                const s = scraps[i];
+                s.vx *= 0.99;
+                s.vy += 0.16;
+                s.x += s.vx;
+                s.y += s.vy;
+                s.angle += s.spin;
+                if (s.y > canvas.height * 0.75) s.alpha -= 0.025;
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, s.alpha);
+                ctx.translate(s.x, s.y);
+                ctx.rotate(s.angle);
+                ctx.fillStyle = s.color;
+                ctx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h);
+                ctx.restore();
+
+                if (s.alpha <= 0 || s.y > canvas.height + 20) {
+                    scraps.splice(i, 1);
+                }
+            }
+
+            if (scraps.length > 0) {
+                requestAnimationFrame(stepConfetti);
+            } else {
+                animating = false;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // 6. CHEERS SOUND EFFECT (Built-in Web Audio API)
+        function playCheersSound() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const audioCtx = new AudioCtx();
+            const now = audioCtx.currentTime;
+
+            const popOsc = audioCtx.createOscillator();
+            const popGain = audioCtx.createGain();
+            popOsc.type = 'sine';
+            popOsc.frequency.setValueAtTime(220, now);
+            popOsc.frequency.exponentialRampToValueAtTime(60, now + 0.08);
+            popGain.gain.setValueAtTime(0.3, now);
+            popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            popOsc.connect(popGain);
+            popGain.connect(audioCtx.destination);
+            popOsc.start(now);
+            popOsc.stop(now + 0.09);
+
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + 0.05 + i * 0.055);
+                gain.gain.setValueAtTime(0.001, now + 0.05 + i * 0.055);
+                gain.gain.linearRampToValueAtTime(0.14, now + 0.07 + i * 0.055);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65 + i * 0.055);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + 0.05 + i * 0.055);
+                osc.stop(now + 0.7 + i * 0.055);
+            });
+        }
+
+        document.getElementById('toastBtn').addEventListener('click', () => {
+            playCheersSound();
+            dropConfetti();
+        });
+    </script>
+</body>
+</html>
